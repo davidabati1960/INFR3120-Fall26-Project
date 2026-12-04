@@ -8,7 +8,7 @@ const Incident =require('../models/incident');
 router.post('/', async(req, res) => {
     const body = req.body || {};
 
-    //checking type before passing  a value
+    //checking the title, category, description, and severity are all strings or not 
     if (
         typeof body.title !== 'string' ||
         typeof body.category !== 'string' ||

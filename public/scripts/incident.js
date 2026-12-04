@@ -6,7 +6,7 @@ const severityInput =document.getElementById('severity');
 const formMessage =document.getElementById('formMessage');
 const submitButton = form.querySelector('button[type="submit"]')
 
-
+// validation using javascript and html
 let submitting=false;
 
 // will remove the white space from starting and the end of the input
@@ -64,6 +64,7 @@ form.addEventListener('submit', async function(event) {
         return;
     }
     setSubmitting(true);
+    //The fetch call sends a POST request to /api/incidents
     try {
         const response = await fetch('/api/incidents',{
             method:'POST',

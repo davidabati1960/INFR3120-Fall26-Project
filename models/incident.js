@@ -1,3 +1,4 @@
+//This Incident model defines the structure and rules for stored reports
 const mongoose = require('mongoose');
 const incidentSchema = new mongoose.Schema(
     {
