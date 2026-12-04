@@ -1,50 +1,50 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { tap } from 'rxjs';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 
 export interface User {
   id: string;
   fullName: string;
   email: string;
 }
-
 export interface Registration {
   fullName: string;
   email: string;
   password: string;
   confirmPassword: string;
 }
-
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root'
+})
 export class AuthService {
-  private http = inject(HttpClient);
+  user: User | null = null;
+  ready = false;
+  connectionError = '';
 
-  user = signal<User | null>(null);
-  ready = signal(false);
-  connectionError = signal('');
+  constructor(private http: HttpClient) {}
 
   loadSession(): void {
-    this.ready.set(false);
-    this.connectionError.set('');
+    this.ready = false;
+    this.connectionError = '';
 
     this.http.get<{ user: User | null }>('/api/auth/me', {
       withCredentials: true
     }).subscribe({
       next: (response) => {
-        this.user.set(response.user);
-        this.ready.set(true);
+        this.user = response.user;
+        this.ready = true;
       },
       error: () => {
-        this.user.set(null);
-        this.connectionError.set(
-          'Cannot connect to Express. Check that the backend is running.'
-        );
-        this.ready.set(true);
+        this.user = null;
+        this.connectionError =
+          'Cannot check your session. Make sure Express is running.';
+        this.ready = true;
       }
     });
   }
 
-  register(data: Registration) {
+  register(data: Registration): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
       '/api/auth/register',
       data,
@@ -52,33 +52,35 @@ export class AuthService {
     );
   }
 
-  login(email: string, password: string) {
+  login(email: string, password: string): Observable<{ user: User }> {
     return this.http.post<{ user: User }>(
       '/api/auth/login',
       { email, password },
       { withCredentials: true }
     ).pipe(
       tap((response) => {
-        this.user.set(response.user);
-        this.connectionError.set('');
+        this.user = response.user;
+        this.connectionError = '';
       })
     );
   }
 
-  logout() {
+  logout(): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
       '/api/auth/logout',
       {},
       { withCredentials: true }
     ).pipe(
-      tap(() => this.user.set(null))
+      tap(() => {
+        this.user = null;
+      })
     );
   }
 }
 
 export function errorMessage(error: HttpErrorResponse): string {
   if (error.status === 0) {
-    return 'Cannot reach the server. Check that Express is running.';
+    return 'Cannot reach the server. Make sure Express is running.';
   }
 
   return typeof error.error?.message === 'string'
