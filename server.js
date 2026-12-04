@@ -8,6 +8,7 @@ var app = require('./config/app');
 const connectDatabase=require("./config/database");
 var debug = require('debug')('infr3120-fall26-project:server');
 var http = require('http');
+const User = require('./models/user');
 
 /**
  * Get port from environment and store in Express.
@@ -32,6 +33,8 @@ server.on('listening', onListening);
 async function startServer() {
   try {
     await connectDatabase();
+    //builds the unique email before accepting registrations.
+    await User.init()
     server.listen(port);
 
   } catch(error){

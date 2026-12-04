@@ -9,7 +9,7 @@ passport.serializeUser((user, done) => {
   done(null, user.id);
 });
 
-// Load the user when an authenticated session makes another request.
+// load the user when an authenticated session makes another request.
 passport.deserializeUser(async (id, done) => {
   try {
     const user = await User.findById(id)
