@@ -5,23 +5,7 @@ const router = express.Router();
 const Incident = require('../models/incident');
 const { requireApiAuth } = require('../middleware/requireAuth');
 
-// Retrieve a single incident by ID so the edit form can load its details
-router.get('/:id', requireApiAuth, async (req, res) => {
-    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
-        return res.status(400).json({ message: 'Invalid incident ID.' });
-    }
 
-    try {
-        const incident = await Incident.findById(req.params.id);
-        if (!incident) {
-            return res.status(404).json({ message: 'Incident not found.' });
-        }
-        return res.status(200).json(incident);
-    } catch (error) {
-        console.error('Incident lookup failed:', error.name);
-        return res.status(500).json({ message: 'Unable to load the incident right now.' });
-    }
-});
 
 // Update an existing incident report and allow changing status (Open / Closed)
 router.put('/:id', requireApiAuth, async (req, res) => {
