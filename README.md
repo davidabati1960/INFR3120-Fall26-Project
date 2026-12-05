@@ -151,5 +151,3 @@ Verified during the authentication repair using local HTTP requests against Mong
 - Connect Mongo: https://github.com/jdesboeufs/connect-mongo
 - Bootstrap: https://getbootstrap.com/
 - Font Awesome: https://fontawesome.com/
-
-Each contributor must understand and document their code and comply with the course's external-code rules. This reference list does not establish compliance with the permitted external-code percentage.
