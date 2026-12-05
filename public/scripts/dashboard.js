@@ -12,48 +12,48 @@ async function loadIncidents() {
 
         const incidents = await response.json();
 
-// Create category summary
-const categoryCounts = {};
+        // Create category summary
+        const categoryCounts = {};
 
-incidents.forEach(incident => {
-    categoryCounts[incident.category] =
-        (categoryCounts[incident.category] || 0) + 1;
-});
+        incidents.forEach(incident => {
+            categoryCounts[incident.category] =
+                (categoryCounts[incident.category] || 0) + 1;
+        });
 
-const summary = document.getElementById('categorySummary');
+        const summary = document.getElementById('categorySummary');
 
-summary.innerHTML = '';
+        summary.innerHTML = '';
 
-if (Object.keys(categoryCounts).length === 0) {
-    summary.innerHTML = `
-        <div class="col-12">
-            <p>No incidents reported yet.</p>
-        </div>
-    `;
-} else {
-    Object.entries(categoryCounts).forEach(([category, count]) => {
-        summary.innerHTML += `
-            <div class="col-md-4 mb-3">
-                <div class="card shadow-sm h-100">
-                    <div class="card-body">
-                        <h5 class="card-title">${category}</h5>
-                        <h2>${count}</h2>
-                        <p class="text-muted mb-0">
-                            ${count === 1 ? 'Incident' : 'Incidents'}
-                        </p>
-                    </div>
+        if (Object.keys(categoryCounts).length === 0) {
+            summary.innerHTML = `
+                <div class="col-12">
+                    <p>No incidents reported yet.</p>
                 </div>
-            </div>
-        `;
-    });
-}
+            `;
+        } else {
+            Object.entries(categoryCounts).forEach(([category, count]) => {
+                summary.innerHTML += `
+                    <div class="col-md-4 mb-3">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body">
+                                <h5 class="card-title">${category}</h5>
+                                <h2>${count}</h2>
+                                <p class="text-muted mb-0">
+                                    ${count === 1 ? 'Incident' : 'Incidents'}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
 
-tableBody.innerHTML = '';
+        tableBody.innerHTML = '';
 
         if (incidents.length === 0) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5">No incidents have been reported.</td>
+                    <td colspan="6">No incidents have been reported.</td>
                 </tr>
             `;
             return;
@@ -68,6 +68,11 @@ tableBody.innerHTML = '';
                 <td>${incident.category}</td>
                 <td>${incident.severity}</td>
                 <td>${incident.status}</td>
+                <td>
+                    <a href="/incident/edit/${incident._id}" class="btn btn-sm btn-warning me-1">
+                        Edit
+                    </a>
+                </td>
             `;
 
             tableBody.appendChild(row);
@@ -78,7 +83,7 @@ tableBody.innerHTML = '';
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="5">Unable to load incidents.</td>
+                <td colspan="6">Unable to load incidents.</td>
             </tr>
         `;
     }
