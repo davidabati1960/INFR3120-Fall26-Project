@@ -6,3 +6,5 @@
 body{
   padding-bottom: 90px;
 }
+
+footer .navbar-brand { white-space: normal; font-size: 1rem; }

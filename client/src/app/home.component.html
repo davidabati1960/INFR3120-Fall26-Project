@@ -1,30 +1,69 @@
-<section class="home-panel">
-  <h1>CyberTrack</h1>
-  <p>Report and track cybersecurity incidents.</p>
-
+<section class="text-center py-5">
+  <h1 class="display-4 fw-bold">CyberTrack</h1>
+  <p class="lead mt-3">
+    A centralized cybersecurity incident management system
+    for reporting and tracking security incidents.
+  </p>
   <div
     *ngIf="auth.user as user"
-    class="message message-success"
+    class="alert alert-success mt-4"
   >
     Welcome, {{ user.fullName }}. You are logged in.
   </div>
 
-  <p *ngIf="!auth.user">
-    <a routerLink="/login">Login to your account</a>
-  </p>
+    <div class="mt-4">
+    <a
+      href="/incident"
+      class="btn btn-dark btn-lg me-2 mb-2"
+    >
+      <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      Report an Incident
+    </a>
 
-  <h2>Incident management</h2>
+    <a
+      href="/dashboard"
+      class="btn btn-outline-dark btn-lg mb-2"
+    >
+      <i class="fa-solid fa-table-list" aria-hidden="true"></i>
+      View Incidents
+    </a>
+  </div>
+</section>
 
-  <ul class="incident-links">
-    <li>
-      <a href="http://localhost:3000/dashboard">
-        Incident dashboard
-      </a>
-    </li>
-    <li>
-      <a href="http://localhost:3000/incident">
-        Report an incident
-      </a>
-    </li>
-  </ul>
+<section class="row text-center mt-4 justify-content-center">
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <i
+          class="fa-solid fa-file-circle-plus fa-2x mb-3"
+          aria-hidden="true"
+        ></i>
+
+        <h2 class="h3 card-title">Report</h2>
+
+        <p class="card-text">
+          Submit cybersecurity incidents with important
+          details such as category and severity.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4 mb-4">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body">
+        <i
+          class="fa-solid fa-chart-simple fa-2x mb-3"
+          aria-hidden="true"
+        ></i>
+
+        <h2 class="h3 card-title">Monitor</h2>
+
+        <p class="card-text">
+          View reported incidents through the CyberTrack
+          incident dashboard.
+        </p>
+      </div>
+    </div>
+  </div>
 </section>

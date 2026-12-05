@@ -28,9 +28,16 @@ export class RegisterComponent {
 
     this.error = '';
 
-    if (form.invalid || !this.fullName.trim()) {
-      this.error =
-        'Complete all fields. Your password must contain 12–128 characters.';
+    if (!this.fullName.trim()) {
+      this.error = 'Enter your full name.';
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim())) {
+      this.error = 'Enter a valid email address.';
+      return;
+    }
+    if (this.password.length < 12 || this.password.length > 128) {
+      this.error = 'Your password must contain 12–128 characters.';
       return;
     }
 
@@ -39,6 +46,11 @@ export class RegisterComponent {
       return;
     }
 
+    if (form.invalid) {
+      this.error = 'Check the highlighted fields and try again.';
+      form.control.markAllAsTouched();
+      return;
+    }
     this.busy = true;
 
     this.auth.register({
@@ -58,8 +70,6 @@ export class RegisterComponent {
       },
       error: (error) => {
         this.busy = false;
-        this.password = '';
-        this.confirmPassword = '';
         this.error = errorMessage(error);
       }
     });

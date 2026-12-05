@@ -4,7 +4,7 @@ const passportLocalMongoose = pluginModule.default || pluginModule;
 
 const userSchema = new mongoose.Schema(
     {
-        fullname:{
+        fullName:{
             type:String,
             required:[true,'Full name is required.'],
             trim:true,
@@ -15,7 +15,7 @@ const userSchema = new mongoose.Schema(
             required:[true,'Email is required.'],
             trim:true,
             lowercase:true,
-            maxlength:[250,'Email is too long.'],
+            maxlength:[254,'Email is too long.'],
             match:[/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Enter a valid email address.']
         }
     },

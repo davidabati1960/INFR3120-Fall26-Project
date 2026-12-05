@@ -1,52 +1,118 @@
-<header class="site-header">
-  <div class="page-width">
-    <a class="site-brand" routerLink="/">{{ title }}</a>
-    <nav aria-label="Main navigation">
-      <ul class="navigation-list">
-        <li>
-          <a routerLink="/">Home</a>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark"
+     aria-label="Main navigation">
+  <div class="container-fluid">
+    <a routerLink="/" (click)="menuOpen = false">
+      <img
+        src="/images/cybertrack-logo.png"
+        alt="CyberTrack"
+        class="site-logo"
+      >
+    </a>
+
+    <button
+      class="navbar-toggler"
+      type="button"
+      aria-controls="mainNavigation"
+      [attr.aria-expanded]="menuOpen"
+      aria-label="Toggle navigation"
+      (click)="menuOpen = !menuOpen"
+    >
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div
+      id="mainNavigation"
+      class="collapse navbar-collapse"
+      [class.show]="menuOpen"
+    >
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            routerLink="/"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="menuOpen = false"
+          >
+            <i class="fa-solid fa-house" aria-hidden="true"></i>
+            Home
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            href="/dashboard"
+          >
+            Dashboard
+          </a>
+        </li>
+
+        <li class="nav-item">
+          <a
+            class="nav-link"
+            href="/incident"
+          >
+            Report Incident
+          </a>
         </li>
 
         <ng-container *ngIf="auth.ready && !auth.connectionError">
-          <li *ngIf="auth.user; else loggedOut">
-            <button
-              type="button"
-              class="button button-outline"
-              [disabled]="busy"
-              (click)="logout()"
-            >
-              {{ busy ? 'Logging out...' : 'Logout' }}
-            </button>
-          </li>
-          <ng-template #loggedOut>
-            <li>
-              <a routerLink="/login">Login</a>
+          <ng-container *ngIf="auth.user as user; else loggedOut">
+            <li class="nav-item">
+              <span class="navbar-text px-lg-3">
+                Hello, {{ user.fullName }}
+              </span>
             </li>
-            <li>
-              <a routerLink="/register">Register</a>
+
+            <li class="nav-item">
+              <button
+                type="button"
+                class="btn btn-outline-light"
+                [disabled]="busy"
+                (click)="logout(); menuOpen = false"
+              >
+                {{ busy ? 'Logging out...' : 'Logout' }}
+              </button>
+            </li>
+          </ng-container>
+
+          <ng-template #loggedOut>
+            <li class="nav-item">
+              <a
+                class="nav-link"
+                routerLink="/login"
+                routerLinkActive="active"
+                (click)="menuOpen = false"
+              >
+                Login
+              </a>
             </li>
           </ng-template>
         </ng-container>
       </ul>
-    </nav>
+    </div>
   </div>
-</header>
+</nav>
 
-<main class="page-width main-content">
+<main class="container py-5 ">
   <div
     *ngIf="auth.connectionError"
-    class="message message-error"
-    role="alert">
-    <p>{{ auth.connectionError }}</p>
+    class="alert alert-danger"
+    role="alert"
+  >
+    {{ auth.connectionError }}
+
     <button
       type="button"
-      class="button"
-      (click)="auth.loadSession()">
+      class="btn btn-outline-danger btn-sm ms-2"
+      (click)="auth.loadSession()"
+    >
       Retry
     </button>
   </div>
 
-  <div *ngIf="error" class="message message-error" role="alert">
+  <div *ngIf="error" class="alert alert-danger" role="alert">
     {{ error }}
   </div>
 
@@ -58,7 +124,10 @@
     *ngIf="auth.ready && !auth.connectionError"
   ></router-outlet>
 </main>
-
-<footer class="site-footer">
-  <p>CyberTrack — Incident Reporting</p>
+<footer class="navbar fixed-bottom navbar-dark bg-dark">
+  <div class="container-fluid">
+    <span class="navbar-brand mb-0">
+      &copy; Copyright 2026. All rights reserved.
+    </span>
+  </div>
 </footer>

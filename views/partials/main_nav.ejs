@@ -1,34 +1,29 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-    <div class="container-fluid">
-        
-        <a href="/"><img src="/Assets/images/cybertrack-logo.png" alt="CyberTrack Logo" class="img-fluid" ></a>
-        
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
-        <li class="nav-item">
-            <% if(title === 'Home') { %>
-            <a class="nav-link active" aria-current="page" href="/home"><i class="fa-solid fa-house"></i> Dashboard</a>
-            <% } else { %>
-            <a class="nav-link" aria-current="page" href="/home"><i class="fa-solid fa-house"></i> Dashboard</a>
-            <% } %>
-        </li>
-            
-        <li class="nav-item">
-            <% if(title === 'Report Incident') { %>
-            <a class="nav-link active" aria-current="page" href="/incident"></i> Report Incident</a>
-            <% } else { %>
-            <a class="nav-link " aria-current="page" href="/incident"></i> Report Incident</a>
-            <% } %>
-        </li>
-      
-        
-        
-        
-        </ul>
-        
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Main navigation">
+  <div class="container-fluid">
+    <a href="/"><img src="/Assets/images/cybertrack-logo.png" alt="CyberTrack" class="img-fluid"></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+      data-bs-target="#mainNavigation" aria-controls="mainNavigation"
+      aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="mainNavigation">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        <li class="nav-item"><a class="nav-link" href="/"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a></li>
+        <li class="nav-item"><a class="nav-link <%= title === 'Incident Dashboard' ? 'active' : '' %>" href="/dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link <%= title === 'Report Incident' ? 'active' : '' %>" href="/incident">Report Incident</a></li>
+        <% if (currentUser) { %>
+          <li class="nav-item"><span class="navbar-text px-lg-3">Hello, <%= currentUser.fullName %></span></li>
+          <li class="nav-item">
+            <form id="logoutForm" action="/api/auth/logout" method="post" class="m-0">
+              <button type="submit" class="btn btn-outline-light">Logout</button>
+            </form>
+          </li>
+        <% } else { %>
+          <li class="nav-item"><a class="nav-link" href="/login">Login</a></li>
+        <% } %>
+      </ul>
     </div>
-    </div>
+  </div>
 </nav>
+<p id="navigationError" class="alert alert-danger m-3" role="alert" hidden></p>
+<script src="/scripts/navigation.js" defer></script>

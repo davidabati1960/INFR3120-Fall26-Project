@@ -1,20 +1,23 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
+@import "@fortawesome/fontawesome-free/css/all.min.css";
 
 body {
-  background-color: #f5f7fa;
-  color: #243047;
+  margin: 0;
+  padding-bottom: 90px;
+  background: #ffffff;
 }
 
-main {
-  min-height: calc(100vh - 160px);
+.site-logo {
+  display: block;
+  width: 200px;
+  max-width: 100%;
+  height: auto;
 }
 
 .auth-card {
   max-width: 520px;
   margin: 0 auto;
 }
-
-.site-logo {
-  width: 100px;
-  height: auto;
-}
+/* Keep the fixed footer readable on narrow phones without covering the form. */
+footer .navbar-brand { white-space: normal; font-size: 1rem; }
+.form-control.ng-invalid.ng-touched { border-color: #dc3545; }

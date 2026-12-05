@@ -10,6 +10,7 @@ export class AppComponent implements OnInit {
   title = 'CyberTrack';
   busy = false;
   error = '';
+  menuOpen =false;
 
   constructor(
     public auth: AuthService,private router: Router ) {}

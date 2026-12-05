@@ -1,6 +1,7 @@
 const createError = require('http-errors');
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
 const session=require('express-session');
@@ -29,7 +30,7 @@ const indexRouter = require('../routes/index');
 const usersRouter = require('../routes/users');
 const createIncidentRouter = require('../routes/createIncident');
 const getIncidentsRouter = require('../routes/getIncidents');
-const { config } = require('dotenv');
+
 
 const app = express();
 const frontendUrl=process.env.FRONTEND_URL || 'http://localhost:4200';
@@ -49,7 +50,7 @@ app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.use('/bootstrap',express.static(path.join(__dirname, '..','node_modules','bootstrap')));
-app.use('/@fortawesome/fontawesome-free',express.static(path.join(__dirname, '..','node_modules','@fortawesome','fortawesome-free')));
+app.use('/@fortawesome/fontawesome-free',express.static(path.join(__dirname, '..','node_modules','@fortawesome','fontawesome-free')));
 
 //store login sessions in MongoDB
 const sessionStore = MongoStore.create({
@@ -88,9 +89,6 @@ app.use((req, res, next) => {
 app.use('/api/auth', authRouter);
 app.use('/api/incidents', createIncidentRouter);
 app.use('/api/incidents', getIncidentsRouter);
-app.use('/api/incidents', createIncidentRouter);
-app.use('/api/incidents', getIncidentsRouter);
-
 // Return JSON for unknown API endpoints.
 app.use('/api', (req, res) => {
   res.status(404).json({
@@ -98,13 +96,22 @@ app.use('/api', (req, res) => {
   });
 });
 
-// Send old login/register page links to Angular.
-app.get('/login', (req, res) => {
-  res.redirect(`${frontendUrl}/login`);
-});
+// Serve the built Angular pages from Express so one URL runs the whole app.
+// Existing incident pages remain EJS until the team converts them.
+const clientDirectory = path.join(__dirname, '..', 'client', 'dist', 'client', 'browser');
+const clientIndex = path.join(clientDirectory, 'index.html');
+app.use(express.static(clientDirectory, { index: false }));
 
-app.get('/register', (req, res) => {
-  res.redirect(`${frontendUrl}/register`);
+app.get('/home', (req, res) => res.redirect('/'));
+app.get(['/', '/login', '/register'], (req, res) => {
+  if (fs.existsSync(clientIndex)) {
+    return res.sendFile(clientIndex);
+  }
+  // During frontend development the Angular CLI serves these pages.
+  if (new URL(frontendUrl).origin !== `${req.protocol}://${req.get('host')}`) {
+    return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
+  }
+  return res.status(503).send('Build the Angular client first: npm run build:client');
 });
 
 app.use('/users', usersRouter);

@@ -10,6 +10,9 @@ function readText(value) {
 function publicUser(user){
     return {id:user.id, fullName:user.fullName,email: user.email};
 }
+function validEmail(email){
+    return(email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+}
 // GET--> chceks whether the browser already has a login session
 router.get('/me',(req,res)=>{
     res.json({
@@ -19,44 +22,63 @@ router.get('/me',(req,res)=>{
 
 //POST -->> Create an account
 router.post('/register', async (req, res, next) => {
-    if (req.isAuthenticated()) {
-        return res.status(409).json({
-            message:'Log out before creating another account.'
-        });
-    }
-    const fullName = readText(req.body.fullName);
-    const email = readText(req.body.email).toLowerCase();
-
-    // Won't trim of the password as spaces are intentional
-    const password= typeof req.body.password === 'string'? req.body.password: '';
-    const confirmPassword= typeof req.body.confirmPassword === 'string'? req.body.confirmPassword: '';
-
-    if (!fullName || fullName.length > 80) {
+  function showError(status, message) {
+    return res.status(status).json({ message });
+  }
+  if (req.isAuthenticated()) {
     return showError(
-      422,'Enter a full name of 1–80 characters.'
+      409,
+      'Log out before creating another account.'
     );
   }
-  if (!validEmail(email)) {
+
+  const body = req.body || {};
+  const fullName = readText(body.fullName);
+  const email = readText(body.email).toLowerCase();
+
+  const password =
+    typeof body.password === 'string' ? body.password : '';
+
+  const confirmPassword =
+    typeof body.confirmPassword === 'string'
+      ? body.confirmPassword
+      : '';
+
+  if (!fullName || fullName.length > 80) {
+    return showError(
+      422,
+      'Enter a full name of 1–80 characters.'
+    );
+  }
+
+  if (
+    email.length > 254 ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
     return showError(422, 'Enter a valid email address.');
   }
+
   if (password.length < 12 || password.length > 128) {
     return showError(
       422,
       'Password must contain between 12 and 128 characters.'
     );
   }
+
   if (password !== confirmPassword) {
     return showError(422, 'Passwords do not match.');
   }
-//hash the passwd and save the account to mongoDB
-try {
+
+  try {
     await User.register(
-     new User({fullNmae, email}),password
-);
-   res.status(201).json({
-    message: 'Account created. Please log in.'
-});
-} catch(error) {
+      new User({ fullName, email }),
+      password
+    );
+
+    return res.status(201).json({
+      message: 'Account created. Please log in.'
+    });
+  } catch (error) {
     if (
       error.name === 'UserExistsError' ||
       error.code === 11000
@@ -73,16 +95,17 @@ try {
         'Check your name and email and try again.'
       );
     }
-    next(error);
+
+    return next(error);
   }
 });
-
 //POST --> Authenticate the user
 router.post('/login', (req, res, next) => {
-  const email = readText(req.body.email).toLowerCase();
+  const body = req.body || {};
+  const email = readText(body.email).toLowerCase();
   const password =
-    typeof req.body.password === 'string'
-      ? req.body.password
+    typeof body.password === 'string'
+      ? body.password
       : '';
   if (
     !email ||
@@ -95,7 +118,7 @@ router.post('/login', (req, res, next) => {
     });
  }
   //passport reads these fields from the submitted form.
-  req.body.email = email;
+  req.body = { ...body, email };
   passport.authenticate('local', (error, user) => {
     if (error) {
       return next(error);

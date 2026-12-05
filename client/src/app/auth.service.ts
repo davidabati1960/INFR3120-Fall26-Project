@@ -79,8 +79,9 @@ export class AuthService {
 }
 
 export function errorMessage(error: HttpErrorResponse): string {
-  if (error.status === 0) {
-    return 'Cannot reach the server. Make sure Express is running.';
+  if (error.status === 0 || error.status === 502 || error.status === 504 ||
+      (error.status === 500 && typeof error.error === 'string')) {
+    return 'Cannot reach the authentication server. Start Express, then try again.';
   }
 
   return typeof error.error?.message === 'string'
