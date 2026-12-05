@@ -30,6 +30,10 @@ const indexRouter = require('../routes/index');
 const usersRouter = require('../routes/users');
 const createIncidentRouter = require('../routes/createIncident');
 const getIncidentsRouter = require('../routes/getIncidents');
+//David's code for updating and deleting incidents
+const updateIncidentRouter = require('../routes/updateIncident');
+const deleteIncidentRouter = require('../routes/deleteIncident');
+
 
 
 const app = express();
@@ -89,6 +93,9 @@ app.use((req, res, next) => {
 app.use('/api/auth', authRouter);
 app.use('/api/incidents', createIncidentRouter);
 app.use('/api/incidents', getIncidentsRouter);
+//David's code for updating and deleting incidents
+app.use('/api/incidents', updateIncidentRouter);
+app.use('/api/incidents', deleteIncidentRouter);
 // Return JSON for unknown API endpoints.
 app.use('/api', (req, res) => {
   res.status(404).json({

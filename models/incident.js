@@ -38,7 +38,11 @@ const incidentSchema = new mongoose.Schema(
         },
         status: {
             type: String,
-            required: true,
+            required: [true, 'Status is required.'],
+            enum: {
+                values: ['Open', 'Closed'],
+                message: 'Select a valid status.'
+            },
             default: 'Open'
         }},
         {
