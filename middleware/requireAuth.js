@@ -1,12 +1,12 @@
 //Protect pages; send logged-out visitors to login
-function requireAuth(req, res, next) {
-  if (req.isAuthenticated()) {
-    return next();
-  }
+function requireAuth(req,res,next){
+    if (req.isAuthenticated()) {
+        return next();
+    }
   res.redirect('/login');
 }
-//protect API routes : return as an authentication error
-function requireAuth(req, res, next) {
+//protects an API endpoint called by Angular : return as an authentication error
+function requireApiAuth(req, res, next) {
   if (req.isAuthenticated()) {
     return next();
   }

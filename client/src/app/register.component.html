@@ -1,0 +1,75 @@
+<section class="auth-panel">
+  <h1>Register</h1>
+  <p>Create your CyberTrack account.</p>
+  <div *ngIf="error" class="message message-error" role="alert">
+    {{ error }}
+  </div>
+  <form #registerForm="ngForm" (ngSubmit)="register(registerForm)">
+    <div class="form-field">
+      <label for="fullName">Full name</label>
+      <input
+        id="fullName"
+        name="fullName"
+        type="text"
+        [(ngModel)]="fullName"
+        autocomplete="name"
+        maxlength="80"
+        required >
+    </div>
+
+    <div class="form-field">
+      <label for="email">Email address</label>
+      <input
+        id="email"
+        name="email"
+        type="email"
+        [(ngModel)]="email"
+        autocomplete="username"
+        maxlength="254"
+        required
+        email
+      >
+    </div>
+
+    <div class="form-field">
+      <label for="password">Password</label>
+      <input
+        id="password"
+        name="password"
+        type="password"
+        [(ngModel)]="password"
+        autocomplete="new-password"
+        minlength="12"
+        maxlength="128"
+        aria-describedby="passwordHelp"
+        required
+      >
+      <p id="passwordHelp" class="field-help">
+        Use 12–128 characters.
+      </p>
+    </div>
+
+    <div class="form-field">
+      <label for="confirmPassword">Confirm password</label>
+      <input
+        id="confirmPassword"
+        name="confirmPassword"
+        type="password"
+        [(ngModel)]="confirmPassword"
+        autocomplete="new-password"
+        minlength="12"
+        maxlength="128"
+        required
+      >
+    </div>
+
+    <button type="submit" class="button" [disabled]="busy">
+      {{ busy ? 'Creating account...' : 'Register' }}
+    </button>
+  </form>
+
+  <p class="form-link">
+    Already have an account?
+    <a routerLink="/login">Login</a>
+  </p>
+</section>

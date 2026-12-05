@@ -6,7 +6,7 @@ const userSchema = new mongoose.Schema(
     {
         fullname:{
             type:String,
-            required:[true,'Full Name is required.'],
+            required:[true,'Full name is required.'],
             trim:true,
             maxlength:[80,'Full name must be 80 characters or fewer.']
         },
@@ -16,6 +16,7 @@ const userSchema = new mongoose.Schema(
             trim:true,
             lowercase:true,
             maxlength:[250,'Email is too long.'],
+            match:[/^[^\s@]+@[^\s@]+\.[^\s@]+$/,'Enter a valid email address.']
         }
     },
         {

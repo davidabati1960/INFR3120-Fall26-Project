@@ -1,0 +1,30 @@
+<section class="home-panel">
+  <h1>CyberTrack</h1>
+  <p>Report and track cybersecurity incidents.</p>
+
+  <div
+    *ngIf="auth.user as user"
+    class="message message-success"
+  >
+    Welcome, {{ user.fullName }}. You are logged in.
+  </div>
+
+  <p *ngIf="!auth.user">
+    <a routerLink="/login">Login to your account</a>
+  </p>
+
+  <h2>Incident management</h2>
+
+  <ul class="incident-links">
+    <li>
+      <a href="http://localhost:3000/dashboard">
+        Incident dashboard
+      </a>
+    </li>
+    <li>
+      <a href="http://localhost:3000/incident">
+        Report an incident
+      </a>
+    </li>
+  </ul>
+</section>
