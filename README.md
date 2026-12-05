@@ -121,29 +121,6 @@ views/                 Existing EJS incident pages and partials
 server.js              Express startup
 ```
 
-## Team handoff and remaining integration
-
-### Ramdev - authentication and navigation
-
-Authentication routes, Angular forms, dynamic Login/Logout navigation, and reusable protection middleware are implemented. Help integrate these with the incident components and retest authentication on the deployed site. Record actual test results below; implementation alone is not proof that every flow passed.
-
-### David - incident management and UI
-
-- Implement and connect the incident Angular pages, including update/delete and status changes.
-- Attach `requireApiAuth` from `middleware/requireAuth.js` to backend update/delete handlers. Merely creating the middleware does not protect routes.
-- Protect the corresponding frontend pages as well; frontend checks do not replace backend authorization.
-- Coordinate shared navigation, Bootstrap styling, and responsive layout.
-
-Dashboard and Report Incident use same-origin links to the existing EJS pages. Home always returns to the Angular homepage. Replace these full-page links with Angular router links only after the incident components and matching Angular routes exist. Preserve the API and shared login session. This local routing bridge does not complete the incident Angular conversion.
-
-### Shayan - deployment and final integration
-
-- Deploy the frontend, backend, and cloud database configuration.
-- Configure production page/API routing. The same-origin local bridge does not remove the assignment requirement for separate frontend/backend deployment.
-- Angular's development proxy is not included in a deployed static frontend. Configure a production reverse proxy for `/api`, or adapt the API base URL and credentialed CORS for the actual backend origin.
-- Review session-cookie settings for the real frontend/backend domains. Current cookies use SameSite=Lax and Secure in production; genuinely cross-site deployments need deliberate cookie/CORS configuration and CSRF protection.
-- Set a strong SESSION_SECRET, MONGODB_URL, FRONTEND_URL, NODE_ENV=production, and the hosting port configuration. Enable TRUST_PROXY=1 only when the hosting arrangement actually has one trusted proxy hop.
-- Verify the complete application on the live URLs with both feature owners.
 
 ## Verification checklist
 
@@ -167,7 +144,6 @@ Verified during the authentication repair using local HTTP requests against Mong
 
 - Existing project and Assignment 3 patterns informed Express, Mongoose and EJS structure.
 - The professor's INFR3120ClassProject sample informed the Angular NgModule structure: https://github.com/Munieb09/INFR3120ClassProject
-- OpenAI ChatGPT/Codex assisted with authentication code, Angular components, styling, debugging, and handoff documentation. These contributions include generated code, not only explanations.
 - Angular: https://angular.dev/
 - Passport: https://www.passportjs.org/
 - Passport-Local Mongoose: https://github.com/saintedlama/passport-local-mongoose
