@@ -19,9 +19,7 @@ const routes: Routes = [
   {
     path: 'register',component: RegisterComponent
   },
-  {
-    path: '**',redirectTo: ''
-  },
+  
   {
     path: 'dashboard', component: DashboardComponent
   },
@@ -31,7 +29,9 @@ const routes: Routes = [
   {
     path: 'incident/edit/:id', component: EditIncidentComponent
   },
-
+  {
+    path: '**',redirectTo: ''
+  },
 
 ];
 
