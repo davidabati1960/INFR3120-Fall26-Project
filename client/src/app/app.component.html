@@ -42,7 +42,9 @@
         <li class="nav-item">
           <a
             class="nav-link"
-            href="/dashboard"
+            routerLink="/dashboard"
+            routerLinkActive="active"
+            (click)="menuOpen = false"
           >
             Dashboard
           </a>
@@ -51,7 +53,9 @@
         <li class="nav-item">
           <a
             class="nav-link"
-            href="/incident"
+            routerLink="/incident"
+            routerLinkActive="active"
+            (click)="menuOpen = false"
           >
             Report Incident
           </a>

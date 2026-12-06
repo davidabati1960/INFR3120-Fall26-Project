@@ -110,7 +110,7 @@ const clientIndex = path.join(clientDirectory, 'index.html');
 app.use(express.static(clientDirectory, { index: false }));
 
 app.get('/home', (req, res) => res.redirect('/'));
-app.get(['/', '/login', '/register'], (req, res) => {
+app.get(['/', '/login', '/register', '/dashboard', '/incident', '/incident/edit/:id'], (req, res) => {
   if (fs.existsSync(clientIndex)) {
     return res.sendFile(clientIndex);
   }
