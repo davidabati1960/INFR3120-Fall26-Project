@@ -1,0 +1,98 @@
+<div>
+  <h1>Report an Incident</h1>
+  <p class="text-muted">
+    Describe the cybersecurity incident below. All fields are required.
+  </p>
+
+  <form (ngSubmit)="onSubmit()" #incidentForm="ngForm">
+    <div class="mb-3">
+      <label for="title" class="form-label">Incident Title</label>
+      <input
+        type="text"
+        id="title"
+        name="title"
+        class="form-control"
+        placeholder="Example:- Suspicious login attempt"
+        [(ngModel)]="title"
+        required
+        minlength="5"
+        maxlength="100"
+      >
+    </div>
+
+    <div class="mb-3">
+      <label for="category" class="form-label">Incident Category</label>
+      <select
+        id="category"
+        name="category"
+        class="form-select"
+        [(ngModel)]="category"
+        required
+      >
+        <option value="">Select an option</option>
+        <option value="Unauthorized Access">Unauthorized Access</option>
+        <option value="Phishing">Phishing</option>
+        <option value="Malware">Malware</option>
+        <option value="Data Exposure">Data Exposure</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label for="description" class="form-label">Description</label>
+      <textarea
+        id="description"
+        name="description"
+        class="form-control"
+        rows="5"
+        placeholder="Explain what happened and what you observed"
+        [(ngModel)]="description"
+        required
+        minlength="10"
+        maxlength="2000"
+      ></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label for="severity" class="form-label">Severity</label>
+      <select
+        id="severity"
+        name="severity"
+        class="form-select"
+        [(ngModel)]="severity"
+        required
+      >
+        <option value="">Select an option</option>
+        <option value="Low">Low</option>
+        <option value="Medium">Medium</option>
+        <option value="High">High</option>
+      </select>
+    </div>
+
+    <p class="text-muted">
+      New reports will have a status of <strong>OPEN</strong>.
+    </p>
+
+    <div class="d-flex gap-2">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="submitting || !incidentForm.valid"
+      >
+        {{ submitting ? 'Submitting...' : 'Submit Incident' }}
+      </button>
+      <a routerLink="/" class="btn btn-outline-secondary">
+        Back
+      </a>
+    </div>
+
+    <p
+      *ngIf="message"
+      class="mt-3 mb-0"
+      [class.text-success]="!isError"
+      [class.text-danger]="isError"
+    >
+      {{ message }}
+    </p>
+  </form>
+</div>

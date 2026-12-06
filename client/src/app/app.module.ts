@@ -8,15 +8,20 @@ import { HomeComponent } from './home.component';
 import { LoginComponent } from './login.component';
 import { RegisterComponent } from './register.component';
 import { DashboardComponent } from './dashboard.component';
+import { IncidentComponent } from './incident.component';
+import { EditIncidentComponent } from './edit-incident.component';
+
 
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
-    DashboardComponent,
     LoginComponent,
-    RegisterComponent
+    RegisterComponent,
+    DashboardComponent,
+    IncidentComponent,
+    EditIncidentComponent
   ],
   imports: [
     BrowserModule,
@@ -24,6 +29,7 @@ import { DashboardComponent } from './dashboard.component';
     HttpClientModule,
     AppRoutingModule
   ],
+ 
   providers: [],
   bootstrap: [AppComponent]
 })
