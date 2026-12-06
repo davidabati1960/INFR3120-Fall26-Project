@@ -72,6 +72,9 @@ async function loadIncidents() {
                     <a href="/incident/edit/${incident._id}" class="btn btn-sm btn-warning me-1">
                         Edit
                     </a>
+                     <button type="button" class="btn btn-sm btn-danger" onclick="deleteIncident('${incident._id}')">
+                        Delete
+                    </button>
                 </td>
             `;
 
@@ -86,5 +89,37 @@ async function loadIncidents() {
                 <td colspan="6">Unable to load incidents.</td>
             </tr>
         `;
+    }
+}
+
+
+// Confirm and delete an incident from MongoDB
+async function deleteIncident(id) {
+    const confirmed = confirm('Are you sure you want to delete this incident?');
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        const response = await fetch(`/api/incidents/${id}`, {
+            method: 'DELETE'
+        });
+
+        if (response.status === 401) {
+            window.location.href = '/login';
+            return;
+        }
+
+        const result = await response.json();
+
+        if (response.ok) {
+            loadIncidents();
+        } else {
+            alert(result.message || 'Unable to delete incident.');
+        }
+    } catch (error) {
+        console.error('Failed to delete incident:', error);
+        alert('Unable to delete incident right now.');
     }
 }
