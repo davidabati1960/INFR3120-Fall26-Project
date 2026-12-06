@@ -1,0 +1,90 @@
+<div>
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h1>Incident Dashboard</h1>
+    <a routerLink="/" class="btn btn-outline-dark">
+      <i class="fa-solid fa-arrow-left me-1"></i> Back to Home
+    </a>
+  </div>
+
+  <p class="text-muted">
+    View all reported cybersecurity incidents.
+  </p>
+
+  <div *ngIf="error" class="alert alert-danger" role="alert">
+    {{ error }}
+  </div>
+
+  <!-- Incident Summary -->
+  <h2 class="mt-4">Incident Summary by Category</h2>
+
+  <div class="row mt-3">
+    <div *ngIf="loading" class="col-12">
+      Loading summary...
+    </div>
+
+    <div *ngIf="!loading && categoryCounts.length === 0" class="col-12">
+      <p>No incidents reported yet.</p>
+    </div>
+
+    <div *ngFor="let item of categoryCounts" class="col-md-4 mb-3">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <h5 class="card-title">{{ item.category }}</h5>
+          <h2>{{ item.count }}</h2>
+          <p class="text-muted mb-0">
+            {{ item.count === 1 ? 'Incident' : 'Incidents' }}
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incidents Table -->
+  <div class="table-responsive mt-4">
+    <table class="table table-striped table-bordered">
+      <thead class="table-dark">
+        <tr>
+          <th>Incident ID</th>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr *ngIf="loading">
+          <td colspan="6">Loading incidents...</td>
+        </tr>
+
+        <tr *ngIf="!loading && incidents.length === 0">
+          <td colspan="6">No incidents have been reported.</td>
+        </tr>
+
+        <tr *ngFor="let incident of incidents">
+          <td>{{ incident._id }}</td>
+          <td>{{ incident.title }}</td>
+          <td>{{ incident.category }}</td>
+          <td>{{ incident.severity }}</td>
+          <td>{{ incident.status }}</td>
+          <td>
+            <a
+              [routerLink]="['/incident/edit', incident._id]"
+              class="btn btn-sm btn-warning me-1"
+            >
+              Edit
+            </a>
+            <button
+              type="button"
+              class="btn btn-sm btn-danger"
+              (click)="deleteIncident(incident._id)"
+            >
+              Delete
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

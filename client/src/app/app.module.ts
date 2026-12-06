@@ -7,11 +7,14 @@ import { AppComponent } from './app.component';
 import { HomeComponent } from './home.component';
 import { LoginComponent } from './login.component';
 import { RegisterComponent } from './register.component';
+import { DashboardComponent } from './dashboard.component';
+
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
+    DashboardComponent,
     LoginComponent,
     RegisterComponent
   ],

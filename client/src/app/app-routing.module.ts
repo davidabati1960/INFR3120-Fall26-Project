@@ -3,6 +3,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { HomeComponent } from './home.component';
 import { LoginComponent } from './login.component';
 import { RegisterComponent } from './register.component';
+import { DashboardComponent } from './dashboard.component';
+
 
 const routes: Routes = [
   {
@@ -16,7 +18,11 @@ const routes: Routes = [
   },
   {
     path: '**',redirectTo: ''
-  }
+  },
+  {
+    path: 'dashboard', component: DashboardComponent
+  },
+
 ];
 
 @NgModule({
