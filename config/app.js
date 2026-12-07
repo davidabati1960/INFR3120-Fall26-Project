@@ -110,10 +110,20 @@ const clientIndex = path.join(clientDirectory, 'index.html');
 app.use(express.static(clientDirectory, { index: false }));
 
 app.get('/home', (req, res) => res.redirect('/'));
+
 app.get(['/', '/login', '/register', '/dashboard', '/incident', '/incident/edit/:id'], (req, res) => {
   if (fs.existsSync(clientIndex)) {
     return res.sendFile(clientIndex);
   }
+
+  if (frontendUrl && frontendUrl !== 'http://localhost:4200') {
+    return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
+  }
+
+  return res.status(503).send('Frontend is not deployed yet.');
+});
+
+
   // During frontend development the Angular CLI serves these pages.
 if (frontendUrl && frontendUrl !== 'http://localhost:4200') {
   return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
