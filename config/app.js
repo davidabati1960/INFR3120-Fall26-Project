@@ -37,7 +37,7 @@ const deleteIncidentRouter = require('../routes/deleteIncident');
 
 
 const app = express();
-const frontendUrl=process.env.FRONTEND_URL || 'http://localhost:4200';
+const frontendUrl = process.env.FRONTEND_URL || '';
 
 //enable only if deployment has one trusted proxy hop
 if (process.env.TRUST_PROXY ==="1"){
@@ -115,11 +115,11 @@ app.get(['/', '/login', '/register', '/dashboard', '/incident', '/incident/edit/
     return res.sendFile(clientIndex);
   }
   // During frontend development the Angular CLI serves these pages.
-  if (new URL(frontendUrl).origin !== `${req.protocol}://${req.get('host')}`) {
-    return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
-  }
-  return res.status(503).send('Build the Angular client first: npm run build:client');
-});
+if (frontendUrl && frontendUrl !== 'http://localhost:4200') {
+  return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
+}
+
+return res.status(503).send('Frontend is not deployed yet.');
 
 app.use('/users', usersRouter);
 app.use('/', indexRouter);
