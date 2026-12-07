@@ -1,19 +1,24 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
+
+const API_URL = 'https://infr3120-fall26-project-5q5l.onrender.com';
 
 export interface User {
   id: string;
   fullName: string;
   email: string;
 }
+
 export interface Registration {
   fullName: string;
   email: string;
   password: string;
   confirmPassword: string;
 }
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,9 +33,10 @@ export class AuthService {
     this.ready = false;
     this.connectionError = '';
 
-    this.http.get<{ user: User | null }>('/api/auth/me', {
-      withCredentials: true
-    }).subscribe({
+    this.http.get<{ user: User | null }>(
+      `${API_URL}/api/auth/me`,
+      { withCredentials: true }
+    ).subscribe({
       next: (response) => {
         this.user = response.user;
         this.ready = true;
@@ -46,7 +52,7 @@ export class AuthService {
 
   register(data: Registration): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
-      '/api/auth/register',
+      `${API_URL}/api/auth/register`,
       data,
       { withCredentials: true }
     );
@@ -54,7 +60,7 @@ export class AuthService {
 
   login(email: string, password: string): Observable<{ user: User }> {
     return this.http.post<{ user: User }>(
-      '/api/auth/login',
+      `${API_URL}/api/auth/login`,
       { email, password },
       { withCredentials: true }
     ).pipe(
@@ -67,7 +73,7 @@ export class AuthService {
 
   logout(): Observable<{ message: string }> {
     return this.http.post<{ message: string }>(
-      '/api/auth/logout',
+      `${API_URL}/api/auth/logout`,
       {},
       { withCredentials: true }
     ).pipe(

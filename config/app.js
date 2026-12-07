@@ -38,6 +38,36 @@ const deleteIncidentRouter = require('../routes/deleteIncident');
 const app = express();
 const frontendUrl = process.env.FRONTEND_URL || '';
 
+// Allow requests from the deployed Angular frontend
+app.use((req, res, next) => {
+  const allowedOrigins = [
+    process.env.FRONTEND_URL,
+    'http://localhost:4200'
+  ].filter(Boolean);
+
+  const origin = req.headers.origin;
+
+  if (allowedOrigins.includes(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Access-Control-Allow-Credentials', 'true');
+    res.setHeader(
+      'Access-Control-Allow-Methods',
+      'GET, POST, PUT, PATCH, DELETE, OPTIONS'
+    );
+    res.setHeader(
+      'Access-Control-Allow-Headers',
+      'Content-Type, Authorization'
+    );
+    res.setHeader('Vary', 'Origin');
+  }
+
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
+
 // Enable only if deployment has one trusted proxy hop
 if (process.env.TRUST_PROXY === '1') {
   app.set('trust proxy', 1);
