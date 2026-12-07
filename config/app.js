@@ -1,67 +1,68 @@
+
 const createError = require('http-errors');
 const express = require('express');
 const path = require('path');
 const fs = require('fs');
 const cookieParser = require('cookie-parser');
 const logger = require('morgan');
-const session=require('express-session');
-const MongoStore=require('connect-mongo');
+const session = require('express-session');
+const MongoStore = require('connect-mongo');
 
-//load the existing env file
+// Load the existing env file
 require('dotenv').config({
-  path: path.join(__dirname,'.env')
+  path: path.join(__dirname, '.env')
 });
 
 if (!process.env.MONGODB_URL) {
   throw new Error('MongoDB_URL is missing from config/.env');
 }
 
-if(
+if (
   !process.env.SESSION_SECRET ||
-  process.env.SESSION_SECRET.length<32
-) { 
+  process.env.SESSION_SECRET.length < 32
+) {
   throw new Error(
-    'SESSION_SECRET must contain at leaast 32 characters.'
+    'SESSION_SECRET must contain at least 32 characters.'
   );
 }
-const passport =require('./passport');
+
+const passport = require('./passport');
 const authRouter = require('../routes/auth');
 const indexRouter = require('../routes/index');
 const usersRouter = require('../routes/users');
 const createIncidentRouter = require('../routes/createIncident');
 const getIncidentsRouter = require('../routes/getIncidents');
-//David's code for updating and deleting incidents
 const updateIncidentRouter = require('../routes/updateIncident');
 const deleteIncidentRouter = require('../routes/deleteIncident');
-
-
 
 const app = express();
 const frontendUrl = process.env.FRONTEND_URL || '';
 
-//enable only if deployment has one trusted proxy hop
-if (process.env.TRUST_PROXY ==="1"){
-  app.set('trust proxy',1);
+// Enable only if deployment has one trusted proxy hop
+if (process.env.TRUST_PROXY === '1') {
+  app.set('trust proxy', 1);
 }
-// view engine setup
+
+// View engine setup
 app.set('views', path.join(__dirname, '..', 'views'));
 app.set('view engine', 'ejs');
 
 app.use(logger('dev'));
-app.use(express.json({limit:'20kb'}));
-app.use(express.urlencoded({ extended: false, limit:'20kb' }));
+app.use(express.json({ limit: '20kb' }));
+app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-app.use('/bootstrap',express.static(path.join(__dirname, '..','node_modules','bootstrap')));
-app.use('/@fortawesome/fontawesome-free',express.static(path.join(__dirname, '..','node_modules','@fortawesome','fontawesome-free')));
+app.use('/bootstrap', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap')));
+app.use('/@fortawesome/fontawesome-free', express.static(path.join(__dirname, '..', 'node_modules', '@fortawesome', 'fontawesome-free')));
 
-//store login sessions in MongoDB
+// Store login sessions in MongoDB
 const sessionStore = MongoStore.create({
   mongoUrl: process.env.MONGODB_URL,
   dbName: 'cybertrack',
   collectionName: 'sessions'
 });
+
 sessionStore.on('error', () => {
   console.error('MongoDB session store error.');
 });
@@ -81,58 +82,56 @@ app.use(session({
   }
 }));
 
-//enable passport n restore login sessions
+// Enable Passport and restore login sessions
 app.use(passport.initialize());
 app.use(passport.session());
-// make the user  available in all EJS pages
+
+// Make the user available in all EJS pages
 app.use((req, res, next) => {
   res.locals.currentUser = req.user || null;
-  res.set('Cache-Control','no-store');
+  res.set('Cache-Control', 'no-store');
   next();
 });
+
 app.use('/api/auth', authRouter);
 app.use('/api/incidents', createIncidentRouter);
 app.use('/api/incidents', getIncidentsRouter);
-//David's code for updating and deleting incidents
 app.use('/api/incidents', updateIncidentRouter);
 app.use('/api/incidents', deleteIncidentRouter);
-// Return JSON for unknown API endpoints.
+
+// Return JSON for unknown API endpoints
 app.use('/api', (req, res) => {
   res.status(404).json({
     message: 'API endpoint not found.'
   });
 });
 
-// Serve the built Angular pages from Express so one URL runs the whole app.
-// Existing incident pages remain EJS until the team converts them.
+// Serve the built Angular pages from Express
 const clientDirectory = path.join(__dirname, '..', 'client', 'dist', 'client', 'browser');
 const clientIndex = path.join(clientDirectory, 'index.html');
+
 app.use(express.static(clientDirectory, { index: false }));
 
 app.get('/home', (req, res) => res.redirect('/'));
 
-app.get(['/', '/login', '/register', '/dashboard', '/incident', '/incident/edit/:id'], (req, res) => {
-  if (fs.existsSync(clientIndex)) {
-    return res.sendFile(clientIndex);
+app.get(
+  ['/', '/login', '/register', '/dashboard', '/incident', '/incident/edit/:id'],
+  (req, res) => {
+    if (fs.existsSync(clientIndex)) {
+      return res.sendFile(clientIndex);
+    }
+
+    if (frontendUrl && frontendUrl !== 'http://localhost:4200') {
+      return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
+    }
+
+    return res.status(503).send('Frontend is not deployed yet.');
   }
-
-  if (frontendUrl && frontendUrl !== 'http://localhost:4200') {
-    return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
-  }
-
-  return res.status(503).send('Frontend is not deployed yet.');
-});
-
-
-  // During frontend development the Angular CLI serves these pages.
-if (frontendUrl && frontendUrl !== 'http://localhost:4200') {
-  return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
-}
-
-return res.status(503).send('Frontend is not deployed yet.');
+);
 
 app.use('/users', usersRouter);
 app.use('/', indexRouter);
+
 app.use((req, res, next) => {
   next(createError(404));
 });
