@@ -14,7 +14,7 @@ require('dotenv').config({
 });
 
 if (!process.env.MONGODB_URL) {
-  throw new Error('MongoDB_URL is missing from config/.env');
+  throw new Error('MONGODB_URL is missing.');
 }
 
 if (
@@ -36,18 +36,25 @@ const updateIncidentRouter = require('../routes/updateIncident');
 const deleteIncidentRouter = require('../routes/deleteIncident');
 
 const app = express();
-const frontendUrl = process.env.FRONTEND_URL || '';
 
-// Allow requests from the deployed Angular frontend
+const frontendUrl = (process.env.FRONTEND_URL || '').replace(/\/$/, '');
+const isProduction = process.env.NODE_ENV === 'production';
+
+// Trust Render's proxy when configured
+if (isProduction) {
+  app.set('trust proxy', 1);
+}
+
+// CORS configuration for the deployed Angular frontend
 app.use((req, res, next) => {
   const allowedOrigins = [
-    process.env.FRONTEND_URL,
+    frontendUrl,
     'http://localhost:4200'
   ].filter(Boolean);
 
   const origin = req.headers.origin;
 
-  if (allowedOrigins.includes(origin)) {
+  if (origin && allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader(
@@ -68,11 +75,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Enable only if deployment has one trusted proxy hop
-if (process.env.TRUST_PROXY === '1') {
-  app.set('trust proxy', 1);
-}
-
 // View engine setup
 app.set('views', path.join(__dirname, '..', 'views'));
 app.set('view engine', 'ejs');
@@ -81,10 +83,20 @@ app.use(logger('dev'));
 app.use(express.json({ limit: '20kb' }));
 app.use(express.urlencoded({ extended: false, limit: '20kb' }));
 app.use(cookieParser());
+
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
-app.use('/bootstrap', express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap')));
-app.use('/@fortawesome/fontawesome-free', express.static(path.join(__dirname, '..', 'node_modules', '@fortawesome', 'fontawesome-free')));
+app.use(
+  '/bootstrap',
+  express.static(path.join(__dirname, '..', 'node_modules', 'bootstrap'))
+);
+
+app.use(
+  '/@fortawesome/fontawesome-free',
+  express.static(
+    path.join(__dirname, '..', 'node_modules', '@fortawesome', 'fontawesome-free')
+  )
+);
 
 // Store login sessions in MongoDB
 const sessionStore = MongoStore.create({
@@ -93,8 +105,8 @@ const sessionStore = MongoStore.create({
   collectionName: 'sessions'
 });
 
-sessionStore.on('error', () => {
-  console.error('MongoDB session store error.');
+sessionStore.on('error', (error) => {
+  console.error('MongoDB session store error:', error.message);
 });
 
 app.use(session({
@@ -105,8 +117,8 @@ app.use(session({
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    secure: isProduction,
+    sameSite: isProduction ? 'none' : 'lax',
     maxAge: 8 * 60 * 60 * 1000,
     path: '/'
   }
@@ -123,6 +135,7 @@ app.use((req, res, next) => {
   next();
 });
 
+// API routes
 app.use('/api/auth', authRouter);
 app.use('/api/incidents', createIncidentRouter);
 app.use('/api/incidents', getIncidentsRouter);
@@ -136,8 +149,11 @@ app.use('/api', (req, res) => {
   });
 });
 
-// Serve the built Angular pages from Express
-const clientDirectory = path.join(__dirname, '..', 'client', 'dist', 'client', 'browser');
+// Serve the Angular frontend if built into this application
+const clientDirectory = path.join(
+  __dirname, '..', 'client', 'dist', 'client', 'browser'
+);
+
 const clientIndex = path.join(clientDirectory, 'index.html');
 
 app.use(express.static(clientDirectory, { index: false }));
@@ -151,8 +167,8 @@ app.get(
       return res.sendFile(clientIndex);
     }
 
-    if (frontendUrl && frontendUrl !== 'http://localhost:4200') {
-      return res.redirect(`${frontendUrl.replace(/\/$/, '')}${req.path}`);
+    if (frontendUrl) {
+      return res.redirect(`${frontendUrl}${req.path}`);
     }
 
     return res.status(503).send('Frontend is not deployed yet.');
