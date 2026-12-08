@@ -6,6 +6,8 @@ Front end hosted on render: infr3120-fall26-project-1-u3cn.onrender.com
 
 Back end hosted on render: : infr3120-fall26-project-5q5l.onrender.com
 
+Link to Project Video: https://drive.google.com/file/d/1WCqS02iTl3xO96PXtaDREC9UusjinQPX/view?usp=drive_link
+
 CyberTrack reports and tracks cybersecurity incidents. The current handoff combines an Angular authentication frontend with the existing Express/EJS incident pages on one browser origin. The incident pages have not yet been converted to Angular, but their Home, Login and Logout controls work with the shared authentication session.
 
 ## Current implementation
